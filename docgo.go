@@ -838,12 +838,9 @@ func parseCoreProps(r io.Reader, doc *Document) {
 }
 
 func parseDocumentXML(r io.Reader, doc *Document) {
-	data, _ := io.ReadAll(r)
-	s := string(data)
-	lines := extractParagraphs(s)
-	for _, line := range lines {
-		if line != "" { doc.AddParagraph(line) }
-	}
+	// [sync] 结构化解析（标题/列表/表格/样式保留）——纯文本 extractParagraphs
+	// 会在重开后丢结构（Tables/CodeBlocks 恒空，roundtrip 断言失败）
+	parseDocumentStructural(r, doc)
 }
 
 // extractParagraphs 借鉴 LibreOffice oox 的 w:p / w:r / w:t 分组范式：
